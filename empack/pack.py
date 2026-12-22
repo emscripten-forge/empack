@@ -168,7 +168,8 @@ def select_pkg_meta(pkg_metas, pkg_spec):
     for pkg_meta in pkg_metas:
         if pkg_meta["name"] == name:
             return pkg_meta
-    raise RuntimeError(f"could not find package for spec '{pkg_spec}' in environment")
+    msg = f"could not find package for spec '{pkg_spec}' in environment"
+    raise RuntimeError(msg)
 
 
 def pack_pkg(
