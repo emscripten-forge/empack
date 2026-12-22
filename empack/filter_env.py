@@ -95,11 +95,21 @@ def filter_pkg(env_prefix, pkg_meta, target_dir, matchers):
                 path = env_path / file
                 if path.is_symlink() and not path.exists():
                     continue
+                if path.is_dir() and not path.is_symlink():
+                    # conda-meta "files" should not contain directories
+                    continue
 
                 dest_fpath = os.path.join(target_dir, file)
                 os.makedirs(os.path.dirname(dest_fpath), exist_ok=True)
                 try:
-                    shutil.copy(os.path.join(env_prefix, file), dest_fpath)
+                    if path.is_symlink():
+                        # Preserve symlinks (including symlinks to directories)
+                        # instead of following them with shutil.copy
+                        if os.path.lexists(dest_fpath):
+                            os.remove(dest_fpath)
+                        os.symlink(os.readlink(path), dest_fpath)
+                    else:
+                        shutil.copy(os.path.join(env_prefix, file), dest_fpath)
                     included.append(file)
                 except FileNotFoundError:
                     # This may happen when following a symlink on a filtered out file
