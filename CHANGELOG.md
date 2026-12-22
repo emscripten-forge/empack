@@ -2,6 +2,16 @@
 
 <!-- <START NEW CHANGELOG ENTRY> -->
 
+## 6.1.0
+
+### What's Changed
+* Keep setuptools in packed environments by @anutosh491 in https://github.com/emscripten-forge/empack/pull/130
+* Support symlinks by @IsabelParedes in https://github.com/emscripten-forge/empack/pull/132
+
+**Full Changelog**: https://github.com/emscripten-forge/empack/compare/v6.0.1...v6.1.0
+
+<!-- <END NEW CHANGELOG ENTRY> -->
+
 ## 6.0.1
 
 ### What's Changed
@@ -12,8 +22,6 @@
 * @davidbrochart made their first contribution in https://github.com/emscripten-forge/empack/pull/128
 
 **Full Changelog**: https://github.com/emscripten-forge/empack/compare/v6.0.0...v6.0.1
-
-<!-- <END NEW CHANGELOG ENTRY> -->
 
 ## 6.0.0
 
