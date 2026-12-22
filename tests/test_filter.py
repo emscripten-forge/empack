@@ -1,4 +1,7 @@
+import os
+
 from empack.file_patterns import FileFilter, UnixPattern, pkg_file_filter_from_yaml
+from empack.filter_env import filter_pkg
 
 from .conftest import FILE_FILTERS
 
@@ -35,6 +38,62 @@ def test_file_filter():
     assert not fp.match("/home/tests/fu/bar.so")
     assert fp.match("/hometests/fu/bar.py")
     assert fp.match("/hometests/fu/bar.so")
+
+
+def test_filter_pkg_preserves_symlinks(tmp_path):
+    env_prefix = tmp_path / "env"
+    target_dir = tmp_path / "filtered"
+
+    (env_prefix / "share" / "terminfo").mkdir(parents=True)
+    (env_prefix / "share" / "terminfo" / "xterm").write_text("xterm")
+    (env_prefix / "lib").mkdir(parents=True)
+    (env_prefix / "lib" / "terminfo").symlink_to("../share/terminfo")
+    (env_prefix / "lib" / "regular").write_text("regular")
+    (env_prefix / "lib" / "link").symlink_to("regular")
+    (env_prefix / "lib" / "broken").symlink_to("does-not-exist")
+
+    pkg_meta = dict(
+        name="ncurses",
+        version="6.0",
+        build="0",
+        build_number=0,
+        channel="conda-forge",
+        depends=[],
+        subdir="emscripten-wasm32",
+        files=[
+            "lib",
+            "lib/terminfo",
+            "lib/regular",
+            "lib/link",
+            "lib/broken",
+            "share/terminfo/xterm",
+        ],
+    )
+
+    included = filter_pkg(
+        env_prefix=env_prefix,
+        pkg_meta=pkg_meta,
+        target_dir=target_dir,
+        matchers=[FileFilter(exclude_patterns=[])],
+    )
+
+    # Symlinks to directories are preserved instead of being copied as files
+    assert "lib/terminfo" in included
+    assert (target_dir / "lib" / "terminfo").is_symlink()
+    assert os.readlink(target_dir / "lib" / "terminfo") == "../share/terminfo"
+
+    # Symlinks to files are preserved
+    assert "lib/link" in included
+    assert (target_dir / "lib" / "link").is_symlink()
+    assert os.readlink(target_dir / "lib" / "link") == "regular"
+
+    # Plain directories and dangling symlinks are skipped
+    assert "lib" not in included
+    assert "lib/broken" not in included
+    assert not (target_dir / "lib" / "broken").exists()
+
+    assert (target_dir / "lib" / "regular").read_text() == "regular"
+    assert (target_dir / "share" / "terminfo" / "xterm").read_text() == "xterm"
 
 
 def test_empty_file_filter():
