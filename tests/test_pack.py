@@ -6,9 +6,24 @@ import pytest
 
 from empack.file_patterns import FileFilter
 from empack.micromamba_wrapper import create_environment
-from empack.pack import add_tarfile_to_env_meta, pack_directory, pack_env, pack_file, pack_pkg
+from empack.pack import (
+    add_tarfile_to_env_meta,
+    pack_directory,
+    pack_env,
+    pack_file,
+    pack_pkg,
+    select_pkg_meta,
+)
 
 from .conftest import CHANNELS, FILE_FILTERS
+
+
+@pytest.mark.parametrize(
+    "pkg_spec", ["python", "python=3.11", "python>=3.11", "python 3.11", "conda-forge::python=3.11"]
+)
+def test_select_pkg_meta(pkg_spec):
+    pkg_metas = [{"name": "pip"}, {"name": "python"}]
+    assert select_pkg_meta(pkg_metas, pkg_spec) == {"name": "python"}
 
 
 # we use the python 3.10 package twice since we want

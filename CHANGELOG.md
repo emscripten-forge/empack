@@ -2,6 +2,15 @@
 
 <!-- <START NEW CHANGELOG ENTRY> -->
 
+## 6.1.1
+
+### What's Changed
+* Pack the requested package when micromamba installs extras by @DerThorsten in https://github.com/emscripten-forge/empack/pull/133
+
+**Full Changelog**: https://github.com/emscripten-forge/empack/compare/v6.1.0...v6.1.1
+
+<!-- <END NEW CHANGELOG ENTRY> -->
+
 ## 6.1.0
 
 ### What's Changed
@@ -9,8 +18,6 @@
 * Support symlinks by @IsabelParedes in https://github.com/emscripten-forge/empack/pull/132
 
 **Full Changelog**: https://github.com/emscripten-forge/empack/compare/v6.0.1...v6.1.0
-
-<!-- <END NEW CHANGELOG ENTRY> -->
 
 ## 6.0.1
 

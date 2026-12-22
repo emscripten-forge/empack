@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import os.path
+import re
 import shutil
 import sys
 from pathlib import Path, PosixPath, PureWindowsPath
@@ -158,6 +159,19 @@ def pack_pkg_impl(
     return fname_core, False
 
 
+def select_pkg_meta(pkg_metas, pkg_spec):
+    # micromamba may install extra packages despite --no-deps (e.g. pip for python)
+    if len(pkg_metas) == 1:
+        return pkg_metas[0]
+    # "channel::name=version" -> "name"
+    name = re.split(r"[\s=<>!~\[]", pkg_spec.split("::")[-1].strip())[0].lower()
+    for pkg_meta in pkg_metas:
+        if pkg_meta["name"] == name:
+            return pkg_meta
+    msg = f"could not find package for spec '{pkg_spec}' in environment"
+    raise RuntimeError(msg)
+
+
 def pack_pkg(
     pkg_spec,
     relocate_prefix,
@@ -186,7 +200,7 @@ def pack_pkg(
         # filter the env
         filtered_prefix = Path(tmp_dir) / "filtered_env"
         filtered_prefix.mkdir()
-        pkg_meta = [pkg_meta for pkg_meta in iterate_env_pkg_meta(prefix)][0]
+        pkg_meta = select_pkg_meta(list(iterate_env_pkg_meta(prefix)), pkg_spec)
 
         included_files = filter_pkg(
             env_prefix=prefix,
