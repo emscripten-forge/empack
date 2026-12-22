@@ -5,8 +5,8 @@ from pyjs_code_runner.run import run
 
 from empack.micromamba_wrapper import create_environment
 
-CHANNELS = ["conda-forge", "https://repo.prefix.dev/emscripten-forge-bot/emscripten-forge-6x"]
-PYJS_VERSION = "4.0.6"
+CHANNELS = ["conda-forge", "https://repo.prefix.dev/emscripten-forge/6x"]
+PYJS_VERSION = "7.0.0"
 PYJS_SPEC = f"pyjs-dev>={PYJS_VERSION}"
 
 
